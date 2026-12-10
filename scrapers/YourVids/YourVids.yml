@@ -1,0 +1,28 @@
+name: YourVids
+performerByURL:
+  - action: scrapeJson
+    url:
+      - https://yourvids.com/creators
+    scraper: performerScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https:\/\/yourvids.com\/creators\/(.+)
+          with: https://yourvids.com/api/creators/$1/videos
+jsonScrapers:
+  performerScraper:
+    performer:
+      Name: 
+        selector: data.videos.0.creator_url
+        postProcess:
+          - replace:
+              - regex: https:\/\/yourvids.com\/creators\/(.+)
+                with: "$1"
+      Aliases: data.videos.0.creator_name
+      URLs: data.videos.0.creator_url
+      Image: 
+        selector: data.videos.0.profile_image
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
