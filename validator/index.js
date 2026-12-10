@@ -148,6 +148,15 @@ class Validator {
       });
     }
 
+    if (data.movieByURL && data.groupByURL) {
+      errors.push({
+        keyword: 'movieByURL',
+        message: '`movieByURL` is disallowed when `groupByURL` is present',
+        params: { keyword: 'movieByURL' },
+        dataPath: '/movieByURL',
+      });
+    }
+
     return errors;
   }
 
