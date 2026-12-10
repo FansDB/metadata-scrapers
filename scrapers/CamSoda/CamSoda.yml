@@ -1,9 +1,41 @@
 name: CamSoda
 sceneByURL:
-  - action: script
+  - action: scrapeJson
     url:
       - camsoda.com/
-    script:
-      - python3
-      - CamSoda.py
-      - sceneByURL
+    scraper: sceneScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?://[^/]+/.*/([^/?#]+)/?$
+          with: https://www.camsoda.com/api/v1/media/get/$1
+        - regex: ^https?://[^/]+/([^/?#]+)/?$
+          with: https://www.camsoda.com/api/v1/media/get/$1
+jsonScrapers:
+  sceneScraper:
+    scene:
+      Title: media.name
+      Details: media.description
+      Date:
+        selector: media.created_at
+        postProcess:
+          - replace:
+              - regex: ^(.{10}).*$
+                with: "$1"
+      Image: media.thumbnail_url
+      Performers:
+        Name: media.user_display_name
+      Studio:
+        Name:
+          selector: media.username
+          postProcess:
+            - replace:
+                - regex: ^(.+)$
+                  with: "$1 (CamSoda)"
+      Tags:
+        Name: media.tagged.#.tag_name
+      Code: media.id
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
