@@ -1,2 +1,4 @@
+# Imported from stashapp/CommunityScrapers (AGPL-3.0).
+
 # script used as a dependency only
 name: py_common

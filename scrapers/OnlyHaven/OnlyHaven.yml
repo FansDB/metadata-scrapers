@@ -1,3 +1,4 @@
+# Attribution: adapted from stashapp/CommunityScrapers (AGPL-3.0).
 name: OnlyHaven
 sceneByURL:
   - action: script

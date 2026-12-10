@@ -36,15 +36,3 @@ First, install the validator's dependencies - inside the [`/validator`](./valida
 
 Then, to run the validator, use `node validate.js` in the root of the repository.
 Specific scrapers can be checked using: `node validate.js scrapers/folder/example.yml scrapers/folder2/example2.yml`
-
-## Attributions
-
-From [https://github.com/stashapp/CommunityScrapers](https://github.com/stashapp/CommunityScrapers) under AGPL-3.0:
-
-- `./validate.js`
-- `./build-site.sh`
-- `./validator/*`
-- `./.github/workflows/validate.yml`
-- `./scrapers/OnlyHaven/py_common/*`
-- `./scrapers/OnlyHaven/OnlyHaven.yml`
-- `./scrapers/OnlyHaven/OnlyHaven.py`
