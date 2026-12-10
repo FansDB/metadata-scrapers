@@ -24,7 +24,7 @@ stashconfig = config.stashconfig if hasattr(config, 'stashconfig') else {
 success_tag = config.success_tag if hasattr(config, 'success_tag') else "SHA: Match"
 failure_tag = config.failure_tag if hasattr(config, 'failure_tag') else "SHA: No Match"
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 MAX_TITLE_LENGTH = 64
 
 headers = {
@@ -348,18 +348,38 @@ def check_video_vertical(scene):
     ratio = file['height'] / file['width']
     return ratio >= 1.5
 
+def is_image_fragment(fragment):
+    if "visual_files" in fragment:
+        return True
+
+    files = fragment.get("files") or []
+    if files:
+        for file in files:
+            if not isinstance(file, dict):
+                continue
+            if any(key in file for key in ("format", "duration", "video_codec")):
+                return False
+            if str(file.get("path", "")).lower().endswith(
+                (".mp4", ".m4v", ".mov", ".wmv", ".avi", ".mkv", ".webm")
+            ):
+                return False
+        return True
+
+    return "photographer" in fragment
+
 def scrape():
     FRAGMENT = json.loads(sys.stdin.read())
     FRAGMENT_ID = FRAGMENT.get('id')
     scene = None
     image = False
-    if "photographer" in FRAGMENT:
+
+    if is_image_fragment(FRAGMENT):
         scene = stash.find_image(FRAGMENT_ID)
-        files = scene['visual_files']
+        files = scene.get('visual_files', []) if scene else []
         image = True
     elif "files" in FRAGMENT:
         scene = stash.find_scene(FRAGMENT_ID)
-        files = scene['files']
+        files = scene.get('files', []) if scene else []
     nomatch_id = stash.find_tag(failure_tag, create=True).get('id')
     if not scene:
         log.error("Scene/Image not found - check your config.py file")
@@ -423,4 +443,4 @@ if __name__ == '__main__':
     main()
 
 # by Scruffy, feederbox826
-# Last Updated 2023-12-14
+# Last Updated 2026-12-10
