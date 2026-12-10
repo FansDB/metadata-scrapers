@@ -1,0 +1,49 @@
+name: APClips
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - apclips.com
+    scraper: performerScraper
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name: //h1/span/text()
+      Aliases:
+        selector: //a[@class='btn btn-xs btn-dark ml-2']/@href
+        postProcess:
+          - replace:
+              - regex: \/(.+)\/.+
+                with: "$1"
+      Height: 
+        selector: //div[@class='about-stat']/span[contains(text(),'Height')]/following-sibling::span/text()
+        postProcess:
+          - feetToCm: true
+      Weight: 
+        selector: //div[@class='about-stat']/span[contains(text(),'Weight')]/following-sibling::span/text()
+        postProcess:
+          - replace:
+            - regex: "(.+) lbs"
+              with: "$1"
+          - lbToKg: true
+      HairColor: 
+        selector: //div[@class='about-stat']/span[contains(text(),'Hair Color')]/following-sibling::span/text()
+      EyeColor: 
+        selector: //div[@class='about-stat']/span[contains(text(),'Eye Color')]/following-sibling::span/text()
+      Measurements: 
+        selector: //div[@class='about-stat']/span[contains(text(),'Bra Size')]/following-sibling::span/text()
+      Image: 
+        selector: //img[@class='img-fluid rounded profile-photo w-100 h-100 mt-2']/@src
+        postProcess:
+          - replace:
+              - regex: ^\/
+                with: https://apclips.com/
+      URLs: 
+        selector: //a[@class='btn btn-outline-dark btn-block']/@href
+        postProcess:
+          - replace:
+              - regex: http://
+                with: https://
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
