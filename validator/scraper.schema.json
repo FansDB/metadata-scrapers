@@ -24,6 +24,11 @@
       "description": "An array of one or more configurations for scraping group info by URL(s).",
       "allOf": [{ "$ref": "#/definitions/anyByURL" }]
     },
+    "movieByURL": {
+      "title": "Movie by URL (deprecated)",
+      "description": "Deprecated; use groupByURL instead.",
+      "allOf": [{ "$ref": "#/definitions/anyByURL" }]
+    },
     "performerByURL": {
       "title": "Performer by URL",
       "description": "An array of one or more configurations for scraping performer info by URL(s).",
@@ -148,6 +153,10 @@
         "url": {
           "type": "string",
           "format": "uri"
+        },
+        "apiKey": {
+          "title": "Stash API key",
+          "type": "string"
         }
       }
     },
@@ -171,6 +180,11 @@
         "useCDP": {
           "title": "Use Chrome DevTools Protocol (CDP)",
           "description": "When set to true, will use the CDP path set in the Stash configuration.",
+          "type": "boolean"
+        },
+        "useSurf": {
+          "title": "Use Surf",
+          "description": "Use the Surf browser implementation for scraper requests.",
           "type": "boolean"
         },
         "sleep": {
@@ -475,6 +489,7 @@
         "scene": { "$ref": "#/definitions/sceneObject" },
         "performer": { "$ref": "#/definitions/performerObject" },
         "group": { "$ref": "#/definitions/groupObject" },
+        "movie": { "$ref": "#/definitions/groupObject" },
         "gallery": { "$ref": "#/definitions/galleryObject" },
         "image": { "$ref": "#/definitions/imageObject" }
       }
@@ -514,6 +529,11 @@
         },
         "Groups": {
           "title": "Scene groups",
+          "allOf": [{ "$ref": "#/definitions/groupObject" }]
+        },
+        "Movies": {
+          "title": "Scene movies",
+          "deprecated": true,
           "allOf": [{ "$ref": "#/definitions/groupObject" }]
         },
         "Tags": {
