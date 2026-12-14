@@ -1,28 +1,92 @@
 name: YourVids
 performerByURL:
-  - action: scrapeJson
+  - action: scrapeXPath
     url:
-      - https://yourvids.com/creators
+      - yourvids.com/creators/
     scraper: performerScraper
-    queryURL: "{url}"
-    queryURLReplace:
-      url:
-        - regex: ^https:\/\/yourvids.com\/creators\/(.+)
-          with: https://yourvids.com/api/creators/$1/videos
-jsonScrapers:
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - yourvids.com/vids/
+    scraper: sceneScraper
+xPathScrapers:
   performerScraper:
+    common:
+      $bio: //div[@id='content-bio']
     performer:
-      Name: 
-        selector: data.videos.0.creator_url
+      Name:
+        selector: //link[@rel='canonical']/@href
         postProcess:
           - replace:
-              - regex: https:\/\/yourvids.com\/creators\/(.+)
+              - regex: '^.*/creators/([^/?#]+).*$'
                 with: "$1"
-      Aliases: data.videos.0.creator_name
-      URLs: data.videos.0.creator_url
-      Image: 
-        selector: data.videos.0.profile_image
-
+      Aliases: //h1[@id='creatorName']
+      Disambiguation: //p[@id='creatorSubtitle']
+      Details:
+        selector: $bio//div[contains(@class, 'rich-text-content')]//text()[normalize-space()]
+        concat: "\n"
+      Country: $bio//p[normalize-space(.)='Location']/following-sibling::p
+      Ethnicity: $bio//p[normalize-space(.)='Ethnicity']/following-sibling::p
+      Gender:
+        selector: $bio//p[normalize-space(.)='Pronouns']/following-sibling::p
+        postProcess:
+          - map:
+              She/Her: female
+              she/her: female
+              He/Him: male
+              he/him: male
+              They/Them: non_binary
+              they/them: non_binary
+      URLs: //link[@rel='canonical']/@href | $bio//a[starts-with(@href, 'http') and not(contains(@href, 'yourvids.com'))]/@href
+      Image: (//div[contains(@class, 'skeleton-avatar')]/img/@src)[1]
+      Tags:
+        Name:
+          selector: $bio//a[contains(@href, '/creators/tag/')]
+          postProcess:
+            - replace:
+                - regex: '^\s*#\s*|\s+$'
+                  with: ''
+  sceneScraper:
+    scene:
+      Title: //h1[1]
+      Details: //div[@id='videoDescription']/div[contains(@class, 'rich-text-content')]
+      URL: //meta[@property='og:url']/@content
+      Code: (//button[@data-likeable-id and @data-likeable-type])[1]/@data-likeable-id
+      Date:
+        selector: //meta[@property='video:release_date']/@content
+        postProcess:
+          - parseDate: '2006-01-02T15:04:05-07:00'
+      Image: //meta[@property='og:image']/@content
+      Tags:
+        Name:
+          selector: //a[contains(@href, '/vids/tag/')]
+          postProcess:
+            - replace:
+                - regex: '^\s*#\s*|\s+$'
+                  with: ''
+      Performers:
+        Name:
+          selector: (//a[contains(concat(' ', normalize-space(@class), ' '), ' video-creator-identity ')]/@href)[1]
+          postProcess:
+            - replace:
+                - regex: '^.*/creators/([^/?#]+).*$'
+                  with: '$1'
+        URLs: (//a[contains(concat(' ', normalize-space(@class), ' '), ' video-creator-identity ')]/@href)[1]
+      Studio:
+        Name:
+          selector: (//a[contains(concat(' ', normalize-space(@class), ' '), ' video-creator-identity ')]/@href)[1]
+          postProcess:
+            - replace:
+                - regex: '^.*/creators/([^/?#]+).*$'
+                  with: '$1 (YourVids)'
+        URL: (//a[contains(concat(' ', normalize-space(@class), ' '), ' video-creator-identity ')]/@href)[1]
 driver:
   useSurf: true
-# Last Updated December 10, 2026
+  cookies:
+    - CookieURL: https://yourvids.com/
+      Cookies:
+        - Name: ageVerified
+          Domain: yourvids.com
+          Value: "true"
+          Path: /
+# Last Updated December 14, 2026
