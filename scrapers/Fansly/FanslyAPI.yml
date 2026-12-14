@@ -65,8 +65,8 @@ jsonScrapers:
     performer:
       Name: response.0.username
       Aliases: response.0.displayName
-      Gender:
-        fixed: female
+#      Gender:
+#        fixed: female
       URLs:
         selector: response.0.username
         postProcess:
@@ -82,8 +82,8 @@ jsonScrapers:
     performer:
       Name: response.0.username
       Aliases: response.0.displayName
-      Gender:
-        fixed: female
+#      Gender:
+#        fixed: female
       URLs:
         selector: response.0.username
         postProcess:
