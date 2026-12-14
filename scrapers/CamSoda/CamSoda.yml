@@ -1,4 +1,14 @@
 name: CamSoda
+performerByURL:
+  - action: scrapeJson
+    url:
+      - camsoda.com/
+    queryURL: https://www.camsoda.com/api/v1/chat/react/{url}
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?camsoda\.com/([^/?#]+)/?.*$'
+          with: $1
+    scraper: performerScraper
 sceneByURL:
   - action: scrapeJson
     url:
@@ -35,7 +45,55 @@ jsonScrapers:
       Tags:
         Name: media.tagged.#.tag_name
       Code: media.id
+  performerScraper:
+    performer:
+      Name: user.displayName
+      Aliases: user.username
+      URLs:
+        selector: user.username
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: 'https://www.camsoda.com/$1'
+      Twitter:
+        selector: socialMedia.twitter.username
+        postProcess:
+          - replace:
+              - regex: '^@?(.+)$'
+                with: 'https://x.com/$1'
+      Instagram:
+        selector: socialMedia.instagram.username
+        postProcess:
+          - replace:
+              - regex: '^@?(.+)$'
+                with: 'https://www.instagram.com/$1'
+      Gender:
+        selector: user.gender
+        postProcess:
+          - map:
+              f: female
+              m: male
+              t: transgender_female
+      Country: userBio.location
+      HairColor:
+        selector: userBio.hairColor.#.name
+        postProcess:
+          - map:
+              Black Hair: Black
+              Brown Hair: Brunette
+              Blonde Hair: Blonde
+              Red Hair: Red
+      EyeColor:
+        selector: userBio.eyeColor.#.name
+        postProcess:
+          - replace:
+              - regex: '\s+Eyes$'
+                with: ''
+      Details: userBio.aboutMe
+      Image: user.profilePictureUrl
+      Tags:
+        Name: user.tagListNew.#.name
 
 driver:
   useSurf: true
-# Last Updated December 10, 2026
+# Last Updated December 15, 2026
