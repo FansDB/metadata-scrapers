@@ -2,107 +2,123 @@ name: "Loverfans"
 imageByURL:
   - action: scrapeJson
     url:
+      - loverfans.com/site/post
       - loverfans.com/posts
     scraper: imageScraper
-    queryURL: "{url}"
+    queryURL: https://loverfans.com/api/v1/post/{url}
     queryURLReplace:
       url:
-        - regex: '.+posts\/(.+)'
-          with: https://api.loverfans.com/api/posts/$1
+        - regex: '^https?://(?:www\.)?loverfans\.com/(?:site/post|posts)/([^/?#]+).*$'
+          with: $1
 performerByURL:
   - action: scrapeJson
     url:
       - loverfans.com
-    queryURL: "{url}"
+    queryURL: https://loverfans.com/api/v1/username/{url}
     queryURLReplace:
       url:
-        - regex: 'https:\/\/loverfans\.com\/(.+)'
-          with: https://api.loverfans.com/api/users/$1
+        - regex: '^https?://(?:www\.)?loverfans\.com/([^/?#]+)/?.*$'
+          with: $1
     scraper: performerScraper
 sceneByURL:
   - action: scrapeJson
     url:
+      - loverfans.com/site/post
       - loverfans.com/posts
     scraper: sceneScraper
-    queryURL: "{url}"
+    queryURL: https://loverfans.com/api/v1/post/{url}
     queryURLReplace:
       url:
-        - regex: '.+posts\/(.+)'
-          with: https://api.loverfans.com/api/posts/$1
+        - regex: '^https?://(?:www\.)?loverfans\.com/(?:site/post|posts)/([^/?#]+).*$'
+          with: $1
 jsonScrapers:
   imageScraper:
     image:
-      Title: 
-        selector: title
-      Details:
-        selector: content 
-        postProcess:
-         - javascript: |
-            return decodeURIComponent(value);
-      Code: 
-        selector: id
+      Title:
+        selector: data.attributes.title
+      Details: data.attributes.text
+      Code: data.attributes.id
       Date:
-        selector: publishedAt
+        selector: data.attributes.createdAt
         postProcess:
-          - parseDate: 2006-01-02T15:04:05.000Z
+          - parseDate: unix
       Tags:
-        Name: tags.#.name
-      Performers:
-        Name: username
-      Studio:
-        Name: 
-          selector: username
+        Name:
+          selector: data.attributes.text
           postProcess:
-             - replace:
-                - regex: (.+)
-                  with: "$1 (Loverfans)"
+            - replace:
+                - regex: '(?s).*?(#.*)|.*'
+                  with: "$1"
+                - regex: '#'
+                  with: ' '
+          split: ' '
+      Studio:
+        Name:
+          selector: data.attributes.userId
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://loverfans.com/api/v1/user/$1
+            - subScraper:
+                selector: data.attributes.username
+                postProcess:
+                  - replace:
+                      - regex: '^(.+)$'
+                        with: "$1 (Loverfans)"
   performerScraper:
     performer:
       Name:
-        selector: username
+        selector: data.attributes.displayName
       Aliases:
-        selector: displayName
-      #Country:
-      #  selector: country
-      #  postprocess:
-      #    - javascript: |
-      #        const regionNames = new Intl.DisplayNames(['en'], { type: 'region' , fallback: "code"}); 
-      #        return regionNames.of(value);
-      Details:
-        selector: description
+        selector: data.attributes.username
+      URLs:
+        selector: data.attributes.username
         postProcess:
-          - javascript: |
-              return decodeURIComponent(value);
-      Image:
-        selector: avatarS3Route
-      Tags:
-        Name: tags.#.name
+          - replace:
+              - regex: '^(.+)$'
+                with: 'https://loverfans.com/$1'
+      Details: data.attributes.about
+      Image: data.attributes.avatar
   sceneScraper:
     scene:
-      Title: 
-        selector: title
-      Details:
-        selector: content 
+      Title:
+        selector: data.attributes.text
         postProcess:
-         - javascript: |
-            return decodeURIComponent(value);
-      Code: 
-        selector: id
+          - javascript: |
+              return (value || '').split(/\r?\n/)[0].trim();
+      Details: data.attributes.text
+      Code: data.attributes.id
       Date:
-        selector: publishedAt
+        selector: data.attributes.createdAt
         postProcess:
-          - parseDate: 2006-01-02T15:04:05.000Z
-      Image:
-        selector: resources.0.cover
+          - parseDate: unix
+      Image: data.attributes.cover.thumbnail
       Tags:
-        Name: categories.#.en
-      Performers:
-        Name: username
-      Studio:
-        Name: 
-          selector: username
+        Name:
+          selector: data.attributes.text
           postProcess:
-             - replace:
-                - regex: (.+)
-                  with: "$1 (Loverfans)"
-# Last Updated April 19, 2025
+            - replace:
+                - regex: '(?s).*?(#.*)|.*'
+                  with: "$1"
+                - regex: '#'
+                  with: ' '
+          split: ' '
+      Studio:
+        Name:
+          selector: data.attributes.userId
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://loverfans.com/api/v1/user/$1
+            - subScraper:
+                selector: data.attributes.username
+                postProcess:
+                  - replace:
+                      - regex: '^(.+)$'
+                        with: "$1 (Loverfans)"
+driver:
+  useSurf: true
+  headers:
+    - Key: Accept
+      Value: application/vnd.api+json, application/json
+# Last Updated December 14, 2026
