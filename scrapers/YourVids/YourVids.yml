@@ -1,3 +1,5 @@
+# Performer and scene selectors adapted from:
+# https://github.com/stashapp/CommunityScrapers/blob/master/scrapers/YourVids.yml
 name: YourVids
 performerByURL:
   - action: scrapeXPath
