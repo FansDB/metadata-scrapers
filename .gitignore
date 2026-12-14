@@ -2,6 +2,9 @@
 node_modules
 yarn-error.log
 
+# Personal notes
+note.md
+
 # Scraper-generated files
 **/__pycache__/
 *.ini
