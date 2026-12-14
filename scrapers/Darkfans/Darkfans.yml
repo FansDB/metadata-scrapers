@@ -1,36 +1,133 @@
 name: Darkfans
+imageByURL:
+  - action: scrapeJson
+    url:
+      - darkfans.com/site/post
+      - darkfans.com/posts
+      - darkfans.net/site/post
+      - darkfans.net/posts
+    scraper: imageScraper
+    queryURL: https://darkfans.net/api/v1/post/{url}
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?darkfans\.(?:com|net)/(?:site/post|posts)/([^/?#]+).*$'
+          with: $1
 performerByURL:
   - action: scrapeJson
     url:
       - darkfans.com
-    scraper: performerScraper
-    queryURL: https://darkfans.com/api/v1/username/{url}
-    queryURLReplace:
-      url:
-        - regex: '^https?://(?:www\.)?darkfans\.com/([^/?#]+)/?.*$'
-          with: $1
-  - action: scrapeJson
-    url:
       - darkfans.net
     scraper: performerScraper
     queryURL: https://darkfans.net/api/v1/username/{url}
     queryURLReplace:
       url:
-        - regex: '^https?://(?:www\.)?darkfans\.net/([^/?#]+)/?.*$'
+        - regex: '^https?://(?:www\.)?darkfans\.(?:com|net)/([^/?#]+)/?.*$'
           with: $1
 performerByName:
   action: scrapeJson
   queryURL: https://darkfans.net/api/v1/username/{}
   scraper: performerScraper
+sceneByURL:
+  - action: scrapeJson
+    url:
+      - darkfans.com/site/post
+      - darkfans.com/posts
+      - darkfans.net/site/post
+      - darkfans.net/posts
+    scraper: sceneScraper
+    queryURL: https://darkfans.net/api/v1/post/{url}
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?darkfans\.(?:com|net)/(?:site/post|posts)/([^/?#]+).*$'
+          with: $1
 jsonScrapers:
+  imageScraper:
+    image:
+      Title:
+        selector: data.attributes.text
+        postProcess:
+          - javascript: |
+              return (value || '').split(/\r?\n/)[0].trim();
+      Details: data.attributes.text
+      Code: data.attributes.id
+      Date:
+        selector: data.attributes.createdAt
+        postProcess:
+          - parseDate: unix
+      Tags:
+        Name:
+          selector: data.attributes.text
+          postProcess:
+            - replace:
+                - regex: '(?s).*?(#.*)|.*'
+                  with: "$1"
+                - regex: '#'
+                  with: ' '
+          split: ' '
+      Studio:
+        Name:
+          selector: data.attributes.userId
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://darkfans.net/api/v1/user/$1
+            - subScraper:
+                selector: data.attributes.username
+                postProcess:
+                  - replace:
+                      - regex: '^(.+)$'
+                        with: "$1 (Darkfans)"
   performerScraper:
     performer:
-      Name: data.attributes.displayName
-      Aliases: data.attributes.username
+      Name:
+        selector: data.attributes.displayName
+      Aliases:
+        selector: data.attributes.username
       URLs:
-        fixed: '{inputURL}'
+        selector: data.attributes.username
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: 'https://darkfans.net/$1'
       Details: data.attributes.about
       Image: data.attributes.avatar
+  sceneScraper:
+    scene:
+      Title:
+        selector: data.attributes.text
+        postProcess:
+          - javascript: |
+              return (value || '').split(/\r?\n/)[0].trim();
+      Details: data.attributes.text
+      Code: data.attributes.id
+      Date:
+        selector: data.attributes.createdAt
+        postProcess:
+          - parseDate: unix
+      Image: data.attributes.cover.thumbnail
+      Tags:
+        Name:
+          selector: data.attributes.text
+          postProcess:
+            - replace:
+                - regex: '(?s).*?(#.*)|.*'
+                  with: "$1"
+                - regex: '#'
+                  with: ' '
+          split: ' '
+      Studio:
+        Name:
+          selector: data.attributes.userId
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://darkfans.net/api/v1/user/$1
+            - subScraper:
+                selector: data.attributes.username
+                postProcess:
+                  - replace:
+                      - regex: '^(.+)$'
+                        with: "$1 (Darkfans)"
 driver:
   useSurf: true
   headers:
