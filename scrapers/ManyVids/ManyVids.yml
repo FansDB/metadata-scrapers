@@ -123,7 +123,6 @@ jsonScrapers:
               ];
               return urls
                 .filter(Boolean)
-                .map((u) => u.toLowerCase())
                 .join("\n");
         split: "\n"
       Birthdate:
@@ -241,4 +240,4 @@ jsonScrapers:
             - replace:
                 - regex: ^
                   with: https://www.manyvids.com
-# Last Updated December 31, 2024
+# Last Updated December 14, 2026
