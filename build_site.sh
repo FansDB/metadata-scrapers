@@ -77,12 +77,13 @@ buildScraper()
     echo "" >> "$outdir"/index.yml
 }
 
-# skip scrapers in root directory
-find ./scrapers/ -mindepth 2 -name *.yml -print0 | while read -d $'\0' f; do
+# Only index active scrapers. Archived configs are kept outside this tree, and
+# any archive directory nested under scrapers is explicitly pruned as well.
+find ./scrapers/ -mindepth 2 -type d -name archive -prune -o -mindepth 2 -type f -name '*.yml' -print0 | while read -d $'\0' f; do
     buildScraper "$f"
 done
 
 # handle dependency packages
-find ./scrapers/ -mindepth 2 -name package -print0 | while read -d $'\0' f; do
+find ./scrapers/ -mindepth 2 -type d -name archive -prune -o -mindepth 2 -type f -name package -print0 | while read -d $'\0' f; do
     buildScraper "$f"
 done
