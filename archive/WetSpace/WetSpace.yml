@@ -13,13 +13,13 @@ xPathScrapers:
     performer:
       Name:
         selector: //div[@class='d-flex flex-column w-100 flex-0']/div[@class='mt-2 mb-n1 text-big fw-bold']
-      Aliases: 
+      Aliases:
         selector: //div[@class='d-flex flex-column w-100 flex-0']/div[@class='text-muted']
         postProcess:
           - replace:
               - regex: "^@"
                 with: ''
-      URLs: 
+      URLs:
         selector: //div[@class='d-flex flex-column w-100 flex-0']/div[@class='text-muted']
         postProcess:
           - replace:
