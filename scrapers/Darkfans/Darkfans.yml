@@ -1,38 +1,39 @@
 name: Darkfans
 performerByURL:
-  - action: scrapeXPath
+  - action: scrapeJson
     url:
       - darkfans.com
     scraper: performerScraper
+    queryURL: https://darkfans.com/api/v1/username/{url}
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?darkfans\.com/([^/?#]+)/?.*$'
+          with: $1
+  - action: scrapeJson
+    url:
+      - darkfans.net
+    scraper: performerScraper
+    queryURL: https://darkfans.net/api/v1/username/{url}
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?darkfans\.net/([^/?#]+)/?.*$'
+          with: $1
 performerByName:
-  action: scrapeXPath
-  queryURL: https://darkfans.com.com/{}
+  action: scrapeJson
+  queryURL: https://darkfans.net/api/v1/username/{}
   scraper: performerScraper
-xPathScrapers:
+jsonScrapers:
   performerScraper:
     performer:
-      Name:
-        selector: //div[@class='regular-text white-light-text mx-2']
-        postProcess:
-          - replace:
-              - regex: "^@"
-                with: ''
-      Aliases: 
-        selector: //div[@class='title-text-2 bold white--text mx-2 center']
-      URLs: 
-        selector: //div[@class='regular-text white-light-text mx-2']
-        postProcess:
-          - replace:
-              - regex: "^@"
-                with: 'https://darkfans.com/'
-      Details:
-        selector: //div[@class='truncate five-lines']
-      Image:
-        selector: //div[@class='v-avatar']//div[@class='v-image__image v-image__image--cover']/@style
-        postProcess:
-          - replace:
-              - regex: .+\("(.+)"\).+
-                with: $1
+      Name: data.attributes.displayName
+      Aliases: data.attributes.username
+      URLs:
+        fixed: '{inputURL}'
+      Details: data.attributes.about
+      Image: data.attributes.avatar
 driver:
-  useCDP: true
-# Last Updated October 31, 2023
+  useSurf: true
+  headers:
+    - Key: Accept
+      Value: application/vnd.api+json, application/json
+  # Last Updated December 14, 2026
