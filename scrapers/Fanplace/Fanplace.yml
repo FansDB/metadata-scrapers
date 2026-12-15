@@ -1,0 +1,47 @@
+name: Fanplace
+performerByURL:
+  - action: scrapeJson
+    url:
+      - fanplace.com/
+    scraper: performerScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?:\/\/[^/]+\/([^\/?#]+)\/?$
+          with: https://member.fanplace.com/user/$1
+
+jsonScrapers:
+  performerScraper:
+    performer:
+      Name: user.profile.full_name
+      Aliases: user.profile.username
+      Details: user.profile.biography
+      Image: user.profile.profile_picture
+      Twitter:
+        selector: user.profile.twitter
+        postProcess:
+          - replace:
+              - regex: ^(.*)$
+                with: https://x.com/$1
+          - replace:
+              - regex: https://x.com/$
+                with: ""
+      Instagram:
+        selector: user.profile.instagram
+        postProcess:
+          - replace:
+              - regex: ^(.*)$
+                with: https://www.instagram.com/$1
+          - replace:
+              - regex: https://www.instagram.com/$
+                with: ""
+      URLs:
+        selector: user.profile.username
+        postProcess:
+          - replace:
+              - regex: ^(.+)$
+                with: https://fanplace.com/$1
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
