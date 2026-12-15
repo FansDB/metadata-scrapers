@@ -1,0 +1,59 @@
+name: Fanseven
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - fanseven.com/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: //script[@type='application/ld+json'][contains(., '"@type":"ProfilePage"')]/text()
+        postProcess:
+          - javascript: |
+              const data = JSON.parse(value);
+              const page = Array.isArray(data)
+                ? data.find(item => item['@type'] === 'ProfilePage')
+                : data;
+              return page?.mainEntity?.name || '';
+      Aliases:
+        selector: //script[@type='application/ld+json'][contains(., '"@type":"ProfilePage"')]/text()
+        postProcess:
+          - javascript: |
+              const data = JSON.parse(value);
+              const page = Array.isArray(data)
+                ? data.find(item => item['@type'] === 'ProfilePage')
+                : data;
+              return page?.mainEntity?.alternateName || '';
+      Details:
+        selector: //script[@type='application/ld+json'][contains(., '"@type":"ProfilePage"')]/text()
+        postProcess:
+          - javascript: |
+              const data = JSON.parse(value);
+              const page = Array.isArray(data)
+                ? data.find(item => item['@type'] === 'ProfilePage')
+                : data;
+              return page?.mainEntity?.description || '';
+      Image:
+        selector: //script[@type='application/ld+json'][contains(., '"@type":"ProfilePage"')]/text()
+        postProcess:
+          - javascript: |
+              const data = JSON.parse(value);
+              const page = Array.isArray(data)
+                ? data.find(item => item['@type'] === 'ProfilePage')
+                : data;
+              return page?.mainEntity?.image || '';
+      URLs:
+        selector: //script[@type='application/ld+json'][contains(., '"@type":"ProfilePage"')]/text()
+        postProcess:
+          - javascript: |
+              const data = JSON.parse(value);
+              const page = Array.isArray(data)
+                ? data.find(item => item['@type'] === 'ProfilePage')
+                : data;
+              return page?.mainEntity?.url || page?.url || '';
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
