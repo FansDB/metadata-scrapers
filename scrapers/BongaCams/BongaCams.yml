@@ -1,0 +1,38 @@
+name: BongaCams
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - bongacams.com/profile/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: //meta[@property='og:title']/@content
+        postProcess:
+          - replace:
+              - regex: ^(?:Model )?(.+?)\s+(?:profile page and info|profile)\s+-\s+BongaCams.*$
+                with: "$1"
+              - regex: ^Model\s+(.+)$
+                with: "$1"
+      Aliases:
+        selector: //meta[@property='og:title']/@content
+        postProcess:
+          - replace:
+              - regex: ^(?:Model )?(.+?)\s+(?:profile page and info|profile)\s+-\s+BongaCams.*$
+                with: "$1"
+      Details:
+        selector: //meta[@name='description']/@content
+      Image:
+        selector: //meta[@property='og:image']/@content
+      URLs:
+        fixed: "{inputURL}"
+
+driver:
+  useCDP: true
+  sleep: 3
+  clicks:
+    - xpath: //a[contains(translate(normalize-space(.), 'CONTINUE', 'continue'), 'continue')]
+      sleep: 3
+# Last Updated December 10, 2026
