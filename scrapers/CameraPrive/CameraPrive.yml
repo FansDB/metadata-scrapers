@@ -1,0 +1,30 @@
+name: Camera Prive
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - cameraprive.com/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: (//a[contains(concat(" ", normalize-space(@class), " "), " header-profile__nickname-link ")])[1]/text()
+      Aliases:
+        selector: //link[@rel='canonical']/@href
+        postProcess:
+          - replace:
+              - regex: ^https?:\/\/[^\/]+\/[^\/]+\/([^\/?#]+)\/?$
+                with: "$1"
+      Country:
+        selector: //li[contains(concat(" ", normalize-space(@class), " "), " side-profile__data-item ")][small[normalize-space()='Nationality']]//span[contains(concat(" ", normalize-space(@class), " "), " side-profile__data-text ")]/text()
+      Details:
+        selector: //meta[@name='description']/@content
+      Image:
+        selector: (//img[contains(concat(" ", normalize-space(@class), " "), " header-profile__avatar-image ")])[1]/@src
+      URLs:
+        selector: //link[@rel='canonical']/@href
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
