@@ -1,0 +1,62 @@
+name: ePlay
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - eplay.com/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"room_title": "([^"]+)".*'
+                with: "$1"
+      Aliases:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"username_slug": "([^"]+)".*'
+                with: "$1"
+      Gender:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"room_gender": "([^"]+)".*'
+                with: "$1"
+          - map:
+              f: female
+              m: male
+              t: transgender_female
+      Details:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"bio": "([^"]+)".*'
+                with: "$1"
+      Country:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"location": "([^"]+)".*'
+                with: "$1"
+      Instagram:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"ig": "([^"]+)".*'
+                with: "https://www.instagram.com/$1"
+      Image:
+        selector: //script[@id='__data']/text()
+        postProcess:
+          - replace:
+              - regex: '.*"avatar_url": "([^"]+)".*'
+                with: "$1"
+      URLs:
+        fixed: "{inputURL}"
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
