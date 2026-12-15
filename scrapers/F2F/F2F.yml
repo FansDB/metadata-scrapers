@@ -1,0 +1,29 @@
+name: F2F
+performerByURL:
+  - action: scrapeJson
+    url:
+      - f2f.com/
+    scraper: performerScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?:\/\/[^/]+\/([^\/?#]+)\/?$
+          with: https://f2f.com/api/public/creators/$1/
+
+jsonScrapers:
+  performerScraper:
+    performer:
+      Name: display_name
+      Aliases: username
+      Details: description
+      Image: profile_image
+      URLs:
+        selector: username
+        postProcess:  
+          - replace:
+              - regex: ^(.+)$
+                with: https://f2f.com/$1
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
