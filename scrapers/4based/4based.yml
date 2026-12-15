@@ -1,0 +1,135 @@
+name: 4based
+imageByURL:
+  - action: scrapeJson
+    url:
+      - 4based.com/file-stack/
+    scraper: imageScraper
+    queryURL: 'https://rest.4based.com/api/1.0/file-stack/{url}'
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?4based\.com/file-stack/([^/?#]+).*$'
+          with: $1
+performerByURL:
+  - action: scrapeJson
+    url:
+      - 4based.com/profile/
+    scraper: performerScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?:\/\/[^/]+\/profile\/([^\/?#]+)\/?$
+          with: https://rest.4based.com/api/1.0/user/name/$1
+sceneByURL:
+  - action: scrapeJson
+    url:
+      - 4based.com/file-stack/
+    scraper: sceneScraper
+    queryURL: 'https://rest.4based.com/api/1.0/file-stack/{url}'
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?4based\.com/file-stack/([^/?#]+).*$'
+          with: $1
+jsonScrapers:
+  imageScraper:
+    image:
+      Title:
+        selector: description
+        postProcess:
+          - javascript: |
+              return (value || '').split(/\r?\n/)[0].trim();
+      Details: description
+      Code: _id
+      URL:
+        selector: _id
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: 'https://4based.com/file-stack/$1'
+      Date:
+        selector: created_at
+        postProcess:
+          - parseDate: '2006-01-02 15:04:05'
+      Tags:
+        Name: tag
+      Performers:
+        Name:
+          selector: user.name
+        URLs:
+          selector: user.name
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: 'https://4based.com/profile/$1'
+      Studio:
+        Name:
+          selector: user.name
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: '$1 (4based)'
+        URL:
+          selector: user.name
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: 'https://4based.com/profile/$1'
+  performerScraper:
+    performer:
+      Name:
+        selector: name
+      Details: bio
+      URLs:
+        selector: name
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: 'https://4based.com/profile/$1'
+      Image: avatar.preview.500x500
+  sceneScraper:
+    scene:
+      Title:
+        selector: description
+        postProcess:
+          - javascript: |
+              return (value || '').split(/\r?\n/)[0].trim();
+      Details: description
+      Code: _id
+      URL:
+        selector: _id
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: 'https://4based.com/file-stack/$1'
+      Date:
+        selector: created_at
+        postProcess:
+          - parseDate: '2006-01-02 15:04:05'
+      Image: preview.900xxx
+      Tags:
+        Name: tag
+      Performers:
+        Name:
+          selector: user.name
+        URLs:
+          selector: user.name
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: 'https://4based.com/profile/$1'
+      Studio:
+        Name:
+          selector: user.name
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: '$1 (4based)'
+        URL:
+          selector: user.name
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: 'https://4based.com/profile/$1'
+
+driver:
+  useSurf: true
+# Last Updated December 15, 2026
