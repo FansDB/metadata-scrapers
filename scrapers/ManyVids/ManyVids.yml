@@ -1,3 +1,4 @@
+# Adapted from https://github.com/stashapp/CommunityScrapers/blob/master/scrapers/ManyVids.yml
 name: ManyVids
 performerByName:
   action: scrapeJson
