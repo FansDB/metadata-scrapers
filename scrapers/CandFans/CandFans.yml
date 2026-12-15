@@ -31,7 +31,11 @@ jsonScrapers:
       Twitter: user.links.twitter
       Instagram: user.links.instagram
       URLs:
-        fixed: "{inputURL}"
+        selector: user.code
+        postProcess:
+          - replace:
+              - regex: ^(.+)$
+                with: https://candfans.com/$1
 
 driver:
   useSurf: true
