@@ -1,0 +1,56 @@
+name: FanCentro
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - fancentro.com/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: //script[contains(text(), 'window.__REACT_QUERY_STATE__')]/text()
+        postProcess:
+          - javascript: |
+              const start = value.indexOf('{');
+              let jsonText = value.slice(start).trim();
+              if (jsonText.endsWith(';')) jsonText = jsonText.slice(0, -1).trim();
+              const state = JSON.parse(jsonText);
+              const query = (state.queries || []).find(q => Array.isArray(q.queryKey) && q.queryKey[0] === 'modelData');
+              return query?.state?.data?.nick || query?.state?.data?.alias || query?.state?.data?.username || '';
+      Aliases:
+        selector: //script[contains(text(), 'window.__REACT_QUERY_STATE__')]/text()
+        postProcess:
+          - javascript: |
+              const start = value.indexOf('{');
+              let jsonText = value.slice(start).trim();
+              if (jsonText.endsWith(';')) jsonText = jsonText.slice(0, -1).trim();
+              const state = JSON.parse(jsonText);
+              const query = (state.queries || []).find(q => Array.isArray(q.queryKey) && q.queryKey[0] === 'modelData');
+              return query?.state?.data?.alias || query?.state?.data?.username || '';
+      Details:
+        selector: //script[contains(text(), 'window.__REACT_QUERY_STATE__')]/text()
+        postProcess:
+          - javascript: |
+              const start = value.indexOf('{');
+              let jsonText = value.slice(start).trim();
+              if (jsonText.endsWith(';')) jsonText = jsonText.slice(0, -1).trim();
+              const state = JSON.parse(jsonText);
+              const query = (state.queries || []).find(q => Array.isArray(q.queryKey) && q.queryKey[0] === 'modelData');
+              return query?.state?.data?.aboutMe || '';
+      Image:
+        selector: //script[contains(text(), 'window.__REACT_QUERY_STATE__')]/text()
+        postProcess:
+          - javascript: |
+              const start = value.indexOf('{');
+              let jsonText = value.slice(start).trim();
+              if (jsonText.endsWith(';')) jsonText = jsonText.slice(0, -1).trim();
+              const state = JSON.parse(jsonText);
+              const query = (state.queries || []).find(q => Array.isArray(q.queryKey) && q.queryKey[0] === 'modelData');
+              return query?.state?.data?.avatar || '';
+      URLs:
+        fixed: "{inputURL}"
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
