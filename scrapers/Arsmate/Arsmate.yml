@@ -1,0 +1,134 @@
+name: Arsmate
+imageByURL:
+  - action: scrapeJson
+    url:
+      - arsmate.com/post/
+    scraper: imageScraper
+    queryURL: https://arsmate.com/api/posts/feed?postId={url}&limit=1
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?arsmate\.com/post/([0-9]+).*$'
+          with: $1
+performerByURL:
+  - action: scrapeJson
+    url:
+      - arsmate.com/
+    scraper: performerScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?:\/\/[^/]+\/([^\/?#]+)\/?$
+          with: https://arsmate.com/api/creators/$1
+sceneByURL:
+  - action: scrapeJson
+    url:
+      - arsmate.com/post/
+    scraper: sceneScraper
+    queryURL: https://arsmate.com/api/posts/feed?postId={url}&limit=1
+    queryURLReplace:
+      url:
+        - regex: '^https?://(?:www\.)?arsmate\.com/post/([0-9]+).*$'
+          with: $1
+jsonScrapers:
+  imageScraper:
+    image:
+      Title:
+        selector: posts.0.description
+        postProcess:
+          - javascript: return (value || '').split(/\r?\n/)[0].trim();
+      Details: posts.0.description
+      Code: posts.0.id
+      URL:
+        selector: posts.0.id
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: https://arsmate.com/post/$1
+      Date:
+        selector: posts.0.date
+        postProcess:
+          - replace:
+              - regex: '^(\d{4}-\d{2}-\d{2}).*$'
+                with: $1
+      Performers:
+        Name: posts.0.author.name
+        URLs:
+          selector: posts.0.author.username
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://arsmate.com/$1
+      Studio:
+        Name:
+          selector: posts.0.author.username
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: '$1 (Arsmate)'
+        URL:
+          selector: posts.0.author.username
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://arsmate.com/$1
+  performerScraper:
+    performer:
+      Name: creator.name
+      Aliases: creator.username
+      Details: creator.story
+      Country: creator.countryId
+      Image: creator.avatar
+      Twitter: creator.social.twitter
+      Instagram: creator.social.instagram
+      URLs:
+        selector: creator.username
+        postProcess:
+          - replace:
+              - regex: ^(.+)$
+                with: https://arsmate.com/$1
+  sceneScraper:
+    scene:
+      Title:
+        selector: posts.0.description
+        postProcess:
+          - javascript: return (value || '').split(/\r?\n/)[0].trim();
+      Details: posts.0.description
+      Code: posts.0.id
+      URL:
+        selector: posts.0.id
+        postProcess:
+          - replace:
+              - regex: '^(.+)$'
+                with: https://arsmate.com/post/$1
+      Date:
+        selector: posts.0.date
+        postProcess:
+          - replace:
+              - regex: '^(\d{4}-\d{2}-\d{2}).*$'
+                with: $1
+      Image: posts.0.thumbnailUrl
+      Performers:
+        Name: posts.0.author.name
+        URLs:
+          selector: posts.0.author.username
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://arsmate.com/$1
+      Studio:
+        Name:
+          selector: posts.0.author.username
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: '$1 (Arsmate)'
+        URL:
+          selector: posts.0.author.username
+          postProcess:
+            - replace:
+                - regex: '^(.+)$'
+                  with: https://arsmate.com/$1
+
+driver:
+  useSurf: true
+# Last Updated December 15, 2026
