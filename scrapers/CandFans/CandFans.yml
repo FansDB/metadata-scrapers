@@ -1,0 +1,38 @@
+name: CandFans
+performerByURL:
+  - action: scrapeJson
+    url:
+      - candfans.com/
+      - candfans.jp/
+    scraper: performerScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?:\/\/[^/]+\/([^\/?#]+)\/?$
+          with: https://candfans.com/api/v3/users/by-user-code/$1
+
+jsonScrapers:
+  performerScraper:
+    performer:
+      Name: user.name
+      Aliases: user.code
+      Gender:
+        selector: user.gender
+        postProcess:
+          - map:
+              FAMALE: female
+              MALE: male
+      Birthdate:
+        selector: user.birth
+        postProcess:
+          - parseDate: 2006-01-02
+      Details: user.profile.text
+      Image: user.profile.icon_path
+      Twitter: user.links.twitter
+      Instagram: user.links.instagram
+      URLs:
+        fixed: "{inputURL}"
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
