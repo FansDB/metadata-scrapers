@@ -1,4 +1,4 @@
-name: FanCentro
+name: Fancentro
 performerByURL:
   - action: scrapeXPath
     url:
