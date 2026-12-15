@@ -1,0 +1,39 @@
+name: AdmireMe
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - admireme.vip/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: //h4[@class='name']/text()
+        postProcess:
+          - replace:
+              - regex: ^\s+|\s+$
+                with: ""
+      Aliases:
+        selector: //h5[@class='tag']/text()
+        postProcess:
+          - replace:
+              - regex: ^@
+                with: ""
+      Country:
+        selector: //div[@class='location']/text()[normalize-space()]
+        postProcess:
+          - replace:
+              - regex: ^\s+|\s+$
+                with: ""
+      Details:
+        selector: //div[@class='bio']//div[@class='inner']//text()[normalize-space()]
+        concat: "\n"
+      Image:
+        selector: //img[@class='avatar']/@src
+      URLs:
+        fixed: "{inputURL}"
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
