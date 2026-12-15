@@ -1,0 +1,24 @@
+name: BestFans
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - bestfans.com/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name:
+        selector: //meta[@property='og:site_name']/@content
+      Aliases:
+        selector: //meta[@property='og:site_name']/@content
+      Details:
+        selector: //meta[@name='description']/@content
+      Image:
+        selector: //meta[@property='og:image']/@content
+      URLs:
+        selector: //link[@rel='canonical']/@href
+
+driver:
+  useSurf: true
+# Last Updated December 10, 2026
